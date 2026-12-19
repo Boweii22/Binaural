@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+data
+*.local
+*.log
+public/models/yamnet
+public/models/wasm
+*.tsbuildinfo

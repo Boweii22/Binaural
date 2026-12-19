@@ -1,0 +1,12 @@
+{
+  "id": "single-stream",
+  "name": "Single-stream (US-style)",
+  "summary": "Everything recyclable in one cart. Trash in the other.",
+  "bins": { "mixed": "Recycling cart", "general": "Trash" },
+  "materials": {
+    "glass": { "bin": "mixed", "instruction": "Glass goes in the recycling cart. Empty and rinse it first." },
+    "metal": { "bin": "mixed", "instruction": "Cans go in the recycling cart." },
+    "plastic": { "bin": "mixed", "instruction": "Plastic bottles and tubs go in the recycling cart." },
+    "paper": { "bin": "mixed", "instruction": "Paper and cardboard go in the recycling cart. Keep them dry." }
+  }
+}

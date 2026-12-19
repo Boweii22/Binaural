@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: 7 8 10;
+  --graphite: 18 20 24;
+  --hairline: 35 38 45;
+  --fog: 138 143 152;
+  --text: 242 239 232;
+  --glass: 92 225 230;
+  --metal: 184 196 214;
+  --plastic: 255 181 71;
+  --paper: 217 163 107;
+  --unsure: 90 95 104;
+  --correct: 124 242 160;
+  --wrong: 255 138 61;
+  --focus: 92 225 230;
+  color-scheme: dark;
+}
+
+/* "Lab paper": the same hues, darkened until they pass AA as text on warm off-white. */
+[data-theme='light'] {
+  --ink: 244 241 234;
+  --graphite: 251 249 244;
+  --hairline: 214 208 195;
+  --fog: 92 95 101;
+  --text: 21 23 27;
+  --glass: 10 111 118;
+  --metal: 76 90 112;
+  --plastic: 143 84 0;
+  --paper: 128 82 32;
+  --unsure: 112 116 124;
+  --correct: 24 112 56;
+  --wrong: 168 66 10;
+  --focus: 10 111 118;
+  color-scheme: light;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: rgb(var(--hairline));
+  }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: rgb(var(--focus) / 0.3);
+  }
+}
+
+@layer components {
+  .data {
+    @apply font-mono tabular-nums;
+    font-variant-ligatures: none;
+  }
+  .label {
+    @apply font-mono text-label uppercase text-fog;
+  }
+  .panel {
+    @apply rounded border bg-graphite;
+  }
+  /* A hairline ruler with ticks: the instrument motif. */
+  .ticks {
+    height: 6px;
+    background-image: repeating-linear-gradient(to right, rgb(var(--fog) / 0.55) 0 1px, transparent 1px 10%);
+    border-right: 1px solid rgb(var(--fog) / 0.55);
+  }
+  .sheen {
+    background: linear-gradient(100deg, rgb(var(--metal)) 0 35%, rgb(var(--text)) 48%, rgb(var(--metal)) 62% 100%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: sheen 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+[data-theme='dark'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 1px;
+  background: rgb(var(--fog));
+}
+input[type='range']::-moz-range-track {
+  height: 1px;
+  background: rgb(var(--fog));
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 2px;
+  background: rgb(var(--text));
+}
+input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: rgb(var(--text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

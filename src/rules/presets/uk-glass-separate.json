@@ -1,0 +1,12 @@
+{
+  "id": "uk-glass-separate",
+  "name": "UK – glass collected separately",
+  "summary": "Cans, plastics and paper together. Glass has its own box.",
+  "bins": { "mixed": "Mixed recycling", "glass": "Glass box", "general": "General waste" },
+  "materials": {
+    "glass": { "bin": "glass", "instruction": "Glass goes in the box, not the mixed recycling. Rinse it first." },
+    "metal": { "bin": "mixed", "instruction": "Cans and tins go in the mixed recycling. A quick rinse is enough." },
+    "plastic": { "bin": "mixed", "instruction": "Plastic bottles, pots and tubs go in the mixed recycling." },
+    "paper": { "bin": "mixed", "instruction": "Clean paper and card go in the mixed recycling. Flatten boxes first." }
+  }
+}

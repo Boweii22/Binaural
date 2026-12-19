@@ -1,0 +1,20 @@
+{
+  "id": "four-bins",
+  "name": "Fully separated (4 bins)",
+  "summary": "Glass, paper, and plastics with metals each have a bin, plus general waste.",
+  "bins": {
+    "glass": "Glass bin",
+    "paper": "Paper & card bin",
+    "plastic-metal": "Plastic & metal bin",
+    "general": "General waste"
+  },
+  "materials": {
+    "glass": { "bin": "glass", "instruction": "Glass goes in the glass bin. Lids off, quick rinse." },
+    "metal": { "bin": "plastic-metal", "instruction": "Cans go in the plastic and metal bin." },
+    "plastic": {
+      "bin": "plastic-metal",
+      "instruction": "Plastic goes in the plastic and metal bin. Squash bottles first."
+    },
+    "paper": { "bin": "paper", "instruction": "Paper and card go in the paper bin. Keep them clean and dry." }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "uk-glass-mixed",
+  "name": "UK – glass in mixed recycling",
+  "summary": "Glass, cans, plastics and paper all go in one recycling bin.",
+  "bins": { "mixed": "Mixed recycling", "general": "General waste" },
+  "materials": {
+    "glass": { "bin": "mixed", "instruction": "Glass bottles and jars go in the mixed recycling. Rinse them first." },
+    "metal": { "bin": "mixed", "instruction": "Cans and tins go in the mixed recycling." },
+    "plastic": { "bin": "mixed", "instruction": "Plastic bottles, pots and tubs go in the mixed recycling." },
+    "paper": { "bin": "mixed", "instruction": "Clean paper and card go in the mixed recycling." }
+  }
+}

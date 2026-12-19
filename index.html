@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Binaural – Recycling, by ear</title>
+    <meta
+      name="description"
+      content="Binaural hears what an item is made of when it lands in the bin, and tells you if it's the wrong one. It runs entirely on your phone."
+    />
+    <meta name="theme-color" content="#07080A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <style>
+      html {
+        background: #07080a;
+      }
+      html[data-theme='light'] {
+        background: #f4f1ea;
+      }
+    </style>
+    <script>
+      // Set the theme before first paint.
+      try {
+        var t = JSON.parse(localStorage.getItem('binaural-settings') || '{}').state?.theme;
+        var light = t === 'light' || (t !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
