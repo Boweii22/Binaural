@@ -2,6 +2,11 @@
  * Trains the bundled head from data/raw with exactly the code the app runs, evaluates it
  * leave-one-session-out, and cuts the recorded samples from recordings that are then excluded
  * from the final training. Run with `npm run train-default` after `npm run fetch-dataset`.
+ * If `npm run fetch-freesound` was run too, its clips join the training of every fold but are never
+ * tested on, so the score stays a score on phone recordings of dropped items.
+ *
+ * The head is written to data/candidate.binaural. Copy it over public/models/head/default.binaural
+ * if it beats the one there.
  *
  * The parent process cuts the clips. Child processes share the embedding, then each trains one
  * fold. Intermediate files live in data/cache.
@@ -28,8 +33,14 @@ import { rejectedBy, runYamnet, topScores } from '../src/ml/yamnet';
 const ROOT = path.join(import.meta.dirname, '..');
 const CACHE = path.join(ROOT, 'data/cache');
 const COPIES = 4;
+/** Training-only extras: fewer copies and events each, so they do not outweigh the phone recordings. */
+const EXTRA = 'freesound';
+const EXTRA_COPIES = 1;
+const EXTRA_EVENTS = 2;
 const SAMPLES_PER_MATERIAL = 3;
-const JOBS = Math.max(1, Math.min(6, Math.floor(os.availableParallelism() / 2)));
+/** Parallel child processes, about 0.7 GB each. Set BINAURAL_JOBS to use fewer on a busy machine. */
+const JOBS =
+  Number(process.env['BINAURAL_JOBS']) || Math.max(1, Math.min(6, Math.floor(os.availableParallelism() / 2)));
 
 const log = (...a: unknown[]) => console.log(`[${(performance.now() / 1000).toFixed(0)}s]`, ...a);
 const save = (name: string, value: unknown) => fs.writeFileSync(path.join(CACHE, name), serialize(value));
@@ -97,7 +108,9 @@ async function child(task: string, arg: string): Promise<void> {
       if (c.label !== 'background' && rejectedBy(topScores(scores, names, 1)[0])) rejected++;
     }
     const embed = async (pcm: Float32Array) => (await runYamnet(model, pcm)).pooled;
-    save(`rows-${arg}`, await buildRows(mine, embed, COPIES, undefined, clips));
+    const share = (extra: boolean) => mine.filter((c) => (c.session === EXTRA) === extra);
+    const rows = await buildRows(share(false), embed, COPIES, undefined, clips);
+    save(`rows-${arg}`, rows.concat(await buildRows(share(true), embed, EXTRA_COPIES, undefined, clips)));
     save(`rejected-${arg}`, rejected);
   } else if (task === 'fold') {
     save(`fold-${arg.replace(/\W/g, '_')}`, await evaluateSession(allRows(), arg));
@@ -151,6 +164,33 @@ async function main(): Promise<void> {
   const detected = drops.filter((r) => r.onsets.length > 0).length;
   log(`${clips.length} clips; detector fired on ${detected} of ${drops.length} drop recordings; ${JOBS} jobs`);
 
+  const extras = path.join(ROOT, 'data', EXTRA);
+  if (fs.existsSync(extras)) {
+    const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/freesound.json'), 'utf8')) as {
+      id: string;
+      label: SoundClass;
+      by: string;
+    }[];
+    const lead = new Float32Array(MODEL_RATE / 4); // these clips often start on the impact itself
+    for (const { id, label, by } of list) {
+      const x = decodeWav(fs.readFileSync(path.join(extras, `${id}.wav`))).samples;
+      const padded = new Float32Array(lead.length + x.length);
+      padded.set(x, lead.length);
+      const starts = detectOnsets(padded, { sampleRate: MODEL_RATE })
+        .onsets.map((o) => o.sample - lead.length)
+        .filter((o) => o + 0.15 * MODEL_RATE < x.length)
+        .map((o) => o - pre);
+      if (label === 'background' && !starts.length) starts.push(0);
+      starts
+        .slice(0, EXTRA_EVENTS)
+        .forEach((from, i) =>
+          clips.push({ id: `fs${id}-${i}`, label, session: EXTRA, group: `fs-${by}`, pcm: cut(x, from) }),
+        );
+    }
+    const extra = clips.filter((c) => c.session === EXTRA);
+    log('freesound clips', Object.fromEntries(CLASSES.map((c) => [c, extra.filter((e) => e.label === c).length])));
+  }
+
   // 2. Choose demo samples at random (seeded) before any model exists, so they cannot be cherry-picked.
   const rand = prng(2024);
   const samples: { label: SoundClass; source: Source; x: Float32Array }[] = [];
@@ -178,7 +218,7 @@ async function main(): Promise<void> {
   await parallel(Array.from({ length: JOBS }, (_, i) => ['embed', String(i)]));
   const rejected = Array.from({ length: JOBS }, (_, i) => load<number>(`rejected-${i}`)).reduce((a, b) => a + b, 0);
   log(`speech/music gate wrongly rejects ${rejected} of ${clips.filter((c) => c.label !== 'background').length} drops`);
-  const sessions = [...new Set(clips.map((c) => c.session))].sort();
+  const sessions = [...new Set(clips.map((c) => c.session))].filter((s) => s !== EXTRA).sort();
   await parallel([['final', ''], ...sessions.map((s): [string, string] => ['fold', s])]);
 
   const results = sessions.map((s) => load<FoldResult>(`fold-${s.replace(/\W/g, '_')}`));
@@ -197,22 +237,23 @@ async function main(): Promise<void> {
   const trained = load<Trained>('final');
   const used = clips.filter((c) => !heldOut.has(c.group!));
   log('shipped head: validation accuracy', trained.valAccuracy.toFixed(3), 'T', trained.temperature.toFixed(2));
-  fs.mkdirSync(path.join(ROOT, 'public/models/head'), { recursive: true });
   const meta = {
     name: 'Bundled starter model',
     trainedAt: new Date().toISOString(),
     clips: used.length,
-    trainingRows: used.length * (COPIES + 1),
+    trainingRows: used.reduce((n, c) => n + 1 + (c.session === EXTRA ? EXTRA_COPIES : COPIES), 0),
     sessions: [...new Set(used.map((c) => c.session))].sort(),
     perClass: Object.fromEntries(CLASSES.map((c) => [c, used.filter((u) => u.label === c).length])),
     valAccuracy: trained.valAccuracy,
     valLoss: trained.valLoss,
     epochs: trained.logs.length,
-    source: 'Public dataset "Mini Project - Sorting Trash" by Amanda Johansen (Edge Impulse, Apache-2.0)',
+    source:
+      'Public dataset "Mini Project - Sorting Trash" by Amanda Johansen (Edge Impulse, Apache-2.0)' +
+      (used.some((c) => c.session === EXTRA) ? ', plus Freesound clips from FSD50K (CC0 and CC-BY)' : ''),
   };
   const { layers, norm, temperature } = trained;
   fs.writeFileSync(
-    path.join(ROOT, 'public/models/head/default.binaural'),
+    path.join(ROOT, 'data/candidate.binaural'),
     encodeHead({ layers, norm, temperature, meta, evaluation }),
   );
 

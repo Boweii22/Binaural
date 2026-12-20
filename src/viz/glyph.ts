@@ -68,7 +68,7 @@ function metal(c: Ctx, bands: readonly number[], r: number, echoes: number, line
       c.globalAlpha = 0.18 + 0.82 * b ** 2;
       c.lineWidth = line * (0.5 + 2.2 * b ** 2);
       c.beginPath();
-      c.arc(0, 0, radius - line * 1.5, (i / n) * TAU - TAU / 4, ((i + 1.04) / n) * TAU - TAU / 4);
+      c.arc(0, 0, Math.max(0, radius - line * 1.5), (i / n) * TAU - TAU / 4, ((i + 1.04) / n) * TAU - TAU / 4);
       c.stroke();
     }
   }

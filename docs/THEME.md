@@ -6,14 +6,15 @@ Recycling fails at the bin. One item in the wrong place can spoil what is around
 paper, food on card. Sorting plants find the mistake hours or days later, and the household never hears
 about it. Binaural puts the feedback at the only moment the mistake can still be undone.
 
-Figures for the write-up (fill these in with a source; do not submit without one):
+The scale of it in the UK:
 
-- `{{STAT_1}}`: share of household recycling rejected for contamination. Source: `{{SOURCE_1}}`
-- `{{STAT_2}}`: yearly cost of contamination to a council. Source: `{{SOURCE_2}}`
-- `{{STAT_3}}`: share of contamination that is glass in mixed recycling. Source: `{{SOURCE_3}}`
+- **525,000 tonnes** of household recycling were rejected at the point of sorting in 2019/20, at an extra
+  cost of **over £48 million a year** (Local Government Association,
+  [reported by Circular Online](https://www.circularonline.co.uk/news/over-half-a-million-tonnes-of-recycling-rejected-due-to-contamination-lga/)).
+- **Four in five UK households** put things in their recycling that are not collected locally. Drinking and
+  cookware glass is among the most common ([WRAP Recycling Tracker, 2020](https://wrap.org.uk/content/recycling-tracker-report-0)).
 
-The same slots are editable on the app's Impact page. They stay marked as placeholders until both the
-figure and the link are present.
+We found no reliable published figure for how much contamination is glass, so we do not quote one.
 
 ## The target metric
 

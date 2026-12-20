@@ -2,66 +2,50 @@ import { useEffect, useMemo } from 'react';
 import { loadEvents, useEvents } from '../../store/events';
 import { useSettings } from '../../store/settings';
 import { pilot, type PilotPhase } from '../../store/stats';
-import { ButtonLink, cx, fieldClass, Page, percent, Toggle } from '../components/kit';
+import { ButtonLink, Page, percent, Toggle } from '../components/kit';
 
-const PROMPTS = [
-  'Share of household recycling rejected for contamination in your area',
-  'What contamination costs your council each year',
-  'Share of contamination that comes from glass in mixed recycling',
+const CIRCULAR =
+  'https://www.circularonline.co.uk/news/over-half-a-million-tonnes-of-recycling-rejected-due-to-contamination-lga/';
+
+/** Published figures, each with the year it describes. */
+const FACTS = [
+  {
+    value: '525,000 tonnes',
+    text: 'of household recycling rejected at the point of sorting in 2019/20.',
+    by: 'Local Government Association, via Circular Online',
+    href: CIRCULAR,
+  },
+  {
+    value: '£48 million',
+    text: 'or more a year in extra costs from that contamination, on 2019/20 tonnages.',
+    by: 'Local Government Association, via Circular Online',
+    href: CIRCULAR,
+  },
+  {
+    value: '4 in 5',
+    text: 'UK households put things in their recycling that aren’t collected locally. Drinking and cookware glass is among the most common.',
+    by: 'WRAP Recycling Tracker, 2020',
+    href: 'https://wrap.org.uk/content/recycling-tracker-report-0',
+  },
 ];
 
-/** Statistic slots for the team to fill. Empty ones are visibly placeholders. */
 function Stats() {
-  const { stats, set } = useSettings();
   return (
     <ul className="grid gap-8 md:grid-cols-3">
-      {stats.map((s, i) => {
-        const update = (patch: Partial<typeof s>) =>
-          set({ stats: stats.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
-        const value = s.value.trim();
-        const source = s.source.trim();
-        const ready = value !== '' && /^https?:\/\//.test(source);
-        return (
-          <li key={i} className="grid content-start gap-3 border-t pt-4">
-            <p className={cx('break-words font-display text-title', !ready && 'text-fog')}>
-              {value || `{{STAT_${i + 1}}}`}
-            </p>
-            <p>{PROMPTS[i]}</p>
-            {ready ? (
-              <a
-                href={source}
-                target="_blank"
-                rel="noreferrer"
-                className="break-all py-2 text-sm underline underline-offset-4"
-              >
-                {source}
-              </a>
-            ) : (
-              <p className="text-sm text-wrong">Placeholder. Needs a figure and a source link.</p>
-            )}
-            <details className="text-sm text-fog">
-              <summary className="min-h-11 cursor-pointer py-3">Edit</summary>
-              <div className="grid gap-2">
-                <input
-                  aria-label={`Statistic ${i + 1}`}
-                  placeholder="Figure"
-                  className={fieldClass}
-                  value={s.value}
-                  onChange={(e) => update({ value: e.target.value })}
-                />
-                <input
-                  aria-label={`Source link ${i + 1}`}
-                  placeholder="https://source"
-                  type="url"
-                  className={fieldClass}
-                  value={s.source}
-                  onChange={(e) => update({ source: e.target.value })}
-                />
-              </div>
-            </details>
-          </li>
-        );
-      })}
+      {FACTS.map((f) => (
+        <li key={f.value} className="grid content-start gap-3 border-t pt-4">
+          <p className="font-display text-title">{f.value}</p>
+          <p>{f.text}</p>
+          <a
+            href={f.href}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-11 items-center text-sm text-fog underline underline-offset-4"
+          >
+            {f.by}
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }

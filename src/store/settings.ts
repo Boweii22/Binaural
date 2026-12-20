@@ -18,7 +18,6 @@ export interface Settings {
   uiSounds: boolean;
   lowPower: boolean;
   theme: 'system' | 'dark' | 'light';
-  stats: { value: string; source: string }[];
 }
 
 const defaults: Settings = {
@@ -34,7 +33,6 @@ const defaults: Settings = {
   uiSounds: false,
   lowPower: false,
   theme: 'system',
-  stats: [1, 2, 3].map(() => ({ value: '', source: '' })),
 };
 
 export const useSettings = create<Settings & { set: (s: Partial<Settings>) => void; reset: () => void }>()(

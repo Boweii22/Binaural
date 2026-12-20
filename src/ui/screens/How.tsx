@@ -196,7 +196,7 @@ const WHY = [
 const LIMITS = [
   [
     'The starter model is weak.',
-    'It learned from one person’s phone. Record your own bin in the Lab before you rely on it.',
+    'It learned from one person’s phone and a library of public sounds. Record your own bin in the Lab before you rely on it.',
   ],
   ['Soft items are quiet.', 'Film, crisp packets and tissue often make no impact at all. Binaural will miss them.'],
   ['Dirt is silent.', 'It can’t tell a clean jar from one half full of sauce.'],

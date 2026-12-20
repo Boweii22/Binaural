@@ -3,11 +3,6 @@
 **Recycling, by ear.** An old phone in a bin lid hears what you threw away, and tells you straight away
 if it's the wrong bin. No camera, no server. The audio never leaves the phone.
 
-<!-- Replace with a screen recording: tap a glass, knock a can, then a wrong-bin alert. -->
-`{{HERO_GIF}}`
-
-**[Try it now]({{LIVE_URL}})** (allow the microphone, then tap a glass)
-
 ## How it works
 
 1. **Something lands.** The phone notices the sharp edge of an impact and keeps one second of sound.
@@ -54,31 +49,35 @@ The bundled starter model is **weak, and the app says so**. Tested on recording 
 
 | | |
 | --- | --- |
-| Accuracy | **47.7%** (always guessing the largest class would score 22.9%) |
-| Macro F1 | 0.497 |
-| Calibration error (ECE) | 0.310 before temperature scaling, 0.237 after |
+| Accuracy | **47.6%** (always guessing the largest class would score 22.9%) |
+| Macro F1 | 0.500 |
+| Calibration error (ECE) | 0.166 before temperature scaling, 0.065 after |
+| At the default 60% threshold | names 34% of clips and is right on 69% of those; says "not sure" to the rest |
 
 | | Precision | Recall | F1 | Clips |
 | --- | --- | --- | --- | --- |
-| Glass | 0.42 | 0.35 | 0.38 | 247 |
-| Metal | 0.56 | 0.72 | 0.63 | 260 |
-| Plastic | 0.16 | 0.15 | 0.15 | 240 |
-| Paper | 0.52 | 0.56 | 0.54 | 255 |
-| Background | 0.94 | 0.66 | 0.78 | 134 |
+| Glass | 0.46 | 0.47 | 0.47 | 247 |
+| Metal | 0.57 | 0.62 | 0.59 | 260 |
+| Plastic | 0.17 | 0.18 | 0.17 | 240 |
+| Paper | 0.54 | 0.45 | 0.49 | 255 |
+| Background | 0.76 | 0.79 | 0.77 | 134 |
 
 ![Confusion matrix](docs/confusion-matrix.png)
 
-- Plastic does worse than chance. Scores per session range from 16% to 60%.
-- The model is still overconfident. "80% sure" does not mean right 80% of the time.
-- The 12 demo samples were kept out of the shipped model's training. In two runs it named 5 correctly each
-  time, named 1 wrongly in one run and 0 in the other, and said "not sure" to the rest. They play through the
+- Plastic does worse than chance. Scores per session range from 16% to 71%.
+- It is still a little overconfident. When it was 80 to 90% sure, it was right 77% of the time.
+- Adding 1,002 Freesound recordings to the training did not raise accuracy (it was 47.7% without them). It
+  cut the calibration error from 0.237 to 0.065, so the model now says "not sure" more often and is wrong
+  less often when it does name a material. That trade suits a bin that interrupts people.
+- The 12 demo samples were kept out of the shipped model's training. In two runs it named 3 and then 5
+  correctly, 0 and then 1 wrongly, and said "not sure" to the rest. They play through the
   live audio path, so borderline samples can change between runs.
-- These figures come from one person's recordings on one phone. They say nothing about your bin.
+- The test clips are one person's recordings on one phone. They say nothing about your bin.
   [docs/DATASET.md](docs/DATASET.md) explains the split and its flaws.
 
 The fix is better data, not a bigger network: record several bins in the Lab and retrain.
 
-Analysis took 51 to 119 ms per sample over those two runs on an Intel Iris Xe laptop in Chrome. It has not been measured on a phone.
+Analysis took 108 to 187 ms per sample over those two runs on an Intel Iris Xe laptop in Chrome. It has not been measured on a phone.
 
 ## Privacy
 
@@ -126,12 +125,15 @@ In the app, open **Lab**:
 4. **Data.** Export the dataset as a zip and the model as a `.binaural` file. To ship your model to
    everyone, replace `public/models/head/default.binaural` with it.
 
-To rebuild the bundled starter model from the public dataset:
+To rebuild the bundled starter model from the public recordings:
 
 ```bash
 npm run fetch-dataset
-npm run train-default
+npm run fetch-freesound   # optional extra training sounds
+npm run train-default     # writes data/candidate.binaural
 ```
+
+Copy `data/candidate.binaural` over `public/models/head/default.binaural` to ship it.
 
 See [docs/DATASET.md](docs/DATASET.md) for the data and the split, and [docs/THEME.md](docs/THEME.md) for
 the waste problem and the pilot plan.
@@ -146,5 +148,7 @@ the waste problem and the pilot plan.
 ## Credits and licence
 
 MIT, see [LICENSE](LICENSE). YAMNet by Google (Apache-2.0). Starter training data and demo samples:
-"Mini Project - Sorting Trash" by Amanda Johansen (Apache-2.0). Fonts: Instrument Serif, Inter Tight and
+"Mini Project - Sorting Trash" by Amanda Johansen (Apache-2.0). Extra training sounds: 1,002 Freesound
+recordings from FSD50K, 571 CC0 and 431 CC-BY 3.0, each credited in
+[scripts/freesound.json](scripts/freesound.json). Fonts: Instrument Serif, Inter Tight and
 JetBrains Mono (SIL OFL).
