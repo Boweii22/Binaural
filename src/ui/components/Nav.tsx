@@ -56,6 +56,44 @@ const MORE = ITEMS.slice(4);
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cx('transition-colors hover:text-paper', isActive ? 'text-paper' : 'text-fog');
 
+const LINKS = [
+  { name: 'GitHub', href: 'https://github.com/Boweii22' },
+  { name: 'Source code', href: 'https://github.com/Boweii22/Binaural' },
+  { name: 'Devpost', href: 'https://devpost.com/tombribowei01' },
+];
+
+/** Who made it, at the foot of the More sheet. */
+function MadeBy() {
+  return (
+    <section aria-labelledby="made-by" className="mt-6 grid gap-3 border-t pt-6">
+      <h3 id="made-by" className="label">
+        Made by
+      </h3>
+      <p className="font-display text-[2rem] leading-tight">Bowei Tombri</p>
+      <p className="text-sm text-fog">Student builder in London.</p>
+      <p className="text-sm leading-relaxed">
+        I wanted to know if a bin could hear the difference between a can and a jar, the way you can with your eyes
+        closed. Binaural is my answer: built solo for Arbiter Hacks V1, tested honestly, and still learning.
+      </p>
+      <p className="flex flex-wrap items-center text-sm text-fog">
+        {LINKS.map((l, i) => (
+          <span key={l.href} className="flex items-center">
+            {i > 0 && <span aria-hidden>&nbsp;·&nbsp;</span>}
+            <a
+              href={l.href}
+              target="_blank"
+              rel="noopener"
+              className="flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-paper"
+            >
+              {l.name}
+            </a>
+          </span>
+        ))}
+      </p>
+    </section>
+  );
+}
+
 /** Bottom bar on phones, left rail on larger screens. */
 export function Nav() {
   const [more, setMore] = useState(false);
@@ -102,6 +140,7 @@ export function Nav() {
             </li>
           ))}
         </ul>
+        <MadeBy />
       </Sheet>
 
       <nav
