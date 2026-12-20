@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { deleteKv, getKv, setKv } from './db';
 import { binFor, PRESETS } from '../rules/engine';
 import type { Bin, RegionPreset } from '../rules/types';
 
@@ -20,6 +21,39 @@ export interface Settings {
   theme: 'system' | 'dark' | 'light';
 }
 
+const local = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+};
+/**
+ * Settings live in IndexedDB, mirrored to localStorage so they load before first paint (the theme is read
+ * there by index.html). If localStorage has been cleared, they come back from IndexedDB.
+ */
+const storage = {
+  getItem: (name: string): string | null | Promise<string | null> => {
+    const l = local()?.getItem(name) ?? null;
+    if (l !== null) return l;
+    return getKv<string>(name).then(
+      (v) => {
+        if (v) local()?.setItem(name, v); // put the mirror back for the next first paint
+        return v ?? null;
+      },
+      () => null,
+    );
+  },
+  setItem: (name: string, value: string) => {
+    local()?.setItem(name, value);
+    void setKv(name, value).catch(() => undefined);
+  },
+  removeItem: (name: string) => {
+    local()?.removeItem(name);
+    void deleteKv(name).catch(() => undefined);
+  },
+};
+
 const defaults: Settings = {
   sensitivity: 0.5,
   threshold: 0.6,
@@ -39,6 +73,7 @@ export const useSettings = create<Settings & { set: (s: Partial<Settings>) => vo
   persist((set) => ({ ...defaults, set: (s) => set(s), reset: () => set(defaults) }), {
     name: 'binaural-settings',
     version: 1,
+    storage: createJSONStorage(() => storage),
   }),
 );
 

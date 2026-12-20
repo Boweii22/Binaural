@@ -16,6 +16,9 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
+// Ask the browser not to clear our storage (calibration, model, settings) when space runs low.
+void navigator.storage?.persist?.().catch(() => false);
+
 // The models are 18 MB, so let the page and its fonts arrive first.
 if (document.readyState === 'complete') void boot();
 else window.addEventListener('load', () => void boot(), { once: true });

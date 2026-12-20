@@ -122,6 +122,9 @@ export function SamplePlayer() {
       <p className="mt-3 text-sm text-fog">
         Real recordings, kept out of the model’s training. Each one runs through the same pipeline as the microphone.
       </p>
+      <p className="mt-2 text-sm text-fog">
+        The starter model is cautious by design. Calibrate it to your own bin (Bin → Calibrate) for confident answers.
+      </p>
     </div>
   );
 }

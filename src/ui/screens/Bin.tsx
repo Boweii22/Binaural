@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { chimeCorrect, chimeWrong, speak } from '../../audio/sounds';
 import { CLASS_NAMES } from '../../ml/classes';
 import { judge } from '../../rules/engine';
@@ -72,11 +72,22 @@ function Kiosk({ onExit }: { onExit: () => void }) {
   const battery = useBattery(true);
   const reduce = useReducedMotion();
   const active = mic === 'on' || samplePlaying !== null;
+  const model = useLive((s) => s.model);
+  // Ready once the model is loaded and warmed up and the microphone has had a moment to settle.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (mic !== 'on') return setSettled(false);
+    const t = setTimeout(() => setSettled(true), 600);
+    return () => clearTimeout(t);
+  }, [mic]);
+  const ready = model === 'ready' && (settled || samplePlaying !== null);
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
 
   useEffect(
     () =>
       onDetection((heard) => {
-        if (!heard.decision) return;
+        if (!heard.decision || !readyRef.current) return;
         const s = useSettings.getState();
         const verdict = judge(heard.decision, s.bin, activePreset(s));
         void logEvent(heard, verdict, s.bin, s.silent);
@@ -218,14 +229,18 @@ function Kiosk({ onExit }: { onExit: () => void }) {
                 aria-hidden
                 className="mx-auto mb-10 h-3 w-3 rounded-full bg-paper"
                 animate={
-                  active && !reduce && !lowPower
+                  active && ready && !reduce && !lowPower
                     ? { scale: [1, 1.7, 1], opacity: [0.9, 0.35, 0.9] }
-                    : { opacity: active ? 0.9 : 0.3 }
+                    : { opacity: active && ready ? 0.9 : 0.3 }
                 }
                 transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
               />
               <div className="font-display text-hero">
-                {active ? 'Listening…' : mic === 'starting' ? 'Starting…' : 'Not listening'}
+                {active || mic === 'starting'
+                  ? ready
+                    ? 'Ready. Drop something in.'
+                    : 'Getting ready…'
+                  : 'Not listening'}
               </div>
               <p className="mt-5 text-fog">
                 <motion.span

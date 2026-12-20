@@ -104,6 +104,11 @@ export function ResultHero({ heard, size = 220 }: { heard: Heard; size?: number 
           </span>
           {heard.source === 'sample' && <span className="text-paper">Recorded sample</span>}
         </p>
+        {heard.source === 'sample' && heard.decision?.unsure && (
+          <p className="mt-2 text-sm text-fog">
+            Best guess: {CLASS_NAMES[heard.decision.label]} ({percent(heard.decision.confidence)})
+          </p>
+        )}
         {o.kind === 'no-model' && (
           <ButtonLink to="/lab" className="mt-5">
             Teach it in the Lab

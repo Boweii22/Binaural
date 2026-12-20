@@ -11,7 +11,7 @@ const CIRCULAR =
 const FACTS = [
   {
     value: '525,000 tonnes',
-    text: 'of household recycling rejected at the point of sorting in 2019/20.',
+    text: 'of household recycling in England rejected at the point of sorting in 2019/20.',
     by: 'Local Government Association, via Circular Online',
     href: CIRCULAR,
   },

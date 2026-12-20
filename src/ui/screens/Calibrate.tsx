@@ -14,7 +14,9 @@ import {
   useLive,
   type Heard,
 } from '../../store/runtime';
+import { exportAll } from '../../store/backup';
 import { useSettings } from '../../store/settings';
+import { download } from '../../viz/canvas';
 import { Glyph } from '../components/Glyph';
 import { Button, ButtonLink, cx, Notice, Page, percent } from '../components/kit';
 import { LiveField } from '../components/LiveField';
@@ -171,6 +173,9 @@ export function Calibrate() {
             Start bin mode
           </ButtonLink>
           <Button onClick={restart}>Calibrate again</Button>
+          <Button variant="quiet" onClick={() => void exportAll().then((b) => download(b, 'binaural-backup.zip'))}>
+            Export a backup
+          </Button>
         </div>
       </Page>
     );

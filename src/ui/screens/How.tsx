@@ -257,6 +257,13 @@ export function How() {
           <ButtonLink to="/listen">Try it</ButtonLink>
         </div>
       </section>
+      <section className="border-t py-20">
+        <h2 className="font-display text-title">Credits</h2>
+        <p className="mt-6 max-w-[60ch] text-fog">
+          Starter model trained on Edge Impulse’s ‘Sorting Trash’ dataset (Apache-2.0) and clips from FSD50K (Freesound,
+          Creative Commons licences; see the FSD50K attribution list). Audio features from Google’s YAMNet.
+        </p>
+      </section>
     </div>
   );
 }
